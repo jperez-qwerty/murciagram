@@ -1,0 +1,839 @@
+/* ==========================================================================
+   MurciaGram · styles.css
+   Enfoque mobile-first puro: todo el CSS fuera de las media queries define
+   la versión móvil (< 600px). Los saltos de pantalla usan la sintaxis de
+   rangos moderna (width >= …, width <= …, width > …).
+   ========================================================================== */
+
+
+/* ==========================================================================
+   1. Variables de diseño
+   ========================================================================== */
+:root {
+  /* Color */
+  --bg: #f7f3ec;
+  --surface: #ffffff;
+  --ink: #1d2230;
+  --muted: #596074;
+  --line: rgb(29 34 48 / .10);
+  --brand: #c2412d;
+  --accent: #1f7a6d;
+  --focus: #1b5fd1;
+
+  /* Tamaños */
+  --radius: 1.125rem;
+  --header-h: 4.25rem;
+
+  /* Sombras difuminadas con dos capas para dar profundidad */
+  --shadow-sm: 0 1px 2px rgb(29 34 48 / .06), 0 6px 16px rgb(29 34 48 / .08);
+  --shadow-lg: 0 6px 12px rgb(29 34 48 / .10), 0 24px 48px rgb(29 34 48 / .22);
+
+  /* Curvas Bézier personalizadas */
+  --ease-pop: cubic-bezier(.34, 1.56, .64, 1);     /* rebote suave */
+  --ease-smooth: cubic-bezier(.22, 1, .36, 1);    /* frenada larga */
+
+  /* Tipografía (fuentes del sistema → cero peticiones, carga ultrarrápida) */
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+
+
+/* ==========================================================================
+   2. Reset y utilidades
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-block-start: 6rem;
+}
+
+body {
+  margin: 0;
+  min-block-size: 100dvh;
+  display: flex;                 /* móvil: columna única */
+  flex-direction: column;
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--bg);
+  counter-reset: route;          /* contador CSS de «lugares en mi ruta» */
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1, h2, h3, p, ul, figure {
+  margin: 0;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+img {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.icon {
+  flex: none;
+  inline-size: 1.35rem;
+  block-size: 1.35rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+
+/* ==========================================================================
+   3. Cabecera y navegación (móvil)
+   ========================================================================== */
+.site-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+  padding: .75rem 1rem .5rem;
+  background: rgb(247 243 236 / .9);
+  backdrop-filter: saturate(1.4) blur(12px);
+  border-block-end: 1px solid var(--line);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  line-height: 1;
+}
+
+.brand .icon {
+  inline-size: 1.6rem;
+  block-size: 1.6rem;
+  color: var(--brand);
+}
+
+.brand__accent {
+  color: var(--brand);
+}
+
+.site-nav {
+  flex: 1 1 100%;
+  padding-block: .25rem;
+  overflow-x: auto;               /* en móvil el menú se desliza horizontalmente */
+  scrollbar-width: none;
+}
+
+.site-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.site-nav ul {
+  display: flex;
+  gap: .5rem;
+}
+
+.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;        /* objetivo táctil cómodo */
+  padding-inline: 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: .95rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background .25s var(--ease-smooth), color .25s var(--ease-smooth), transform .35s var(--ease-pop);
+}
+
+.site-nav a:hover,
+.site-nav a:focus-visible {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+
+/* ==========================================================================
+   4. Contenido principal y galería (móvil: una columna con Flexbox)
+   ========================================================================== */
+.site-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1.25rem 1rem 2rem;
+}
+
+.hero__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 7vw, 2.4rem);
+  line-height: 1.1;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+
+.hero__text {
+  margin-block-start: .6rem;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.gallery {
+  display: flex;
+  flex-direction: column;         /* una sola columna */
+  gap: 1.25rem;
+}
+
+
+/* ==========================================================================
+   5. Tarjetas (cards)
+   ========================================================================== */
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  order: var(--order, 0);          /* gancho para reordenar con JS (fase futura) */
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform .5s var(--ease-pop),
+    box-shadow .5s var(--ease-smooth),
+    border-color .3s var(--ease-smooth),
+    background-color .4s var(--ease-smooth);
+}
+
+/* Hover y foco de teclado: la tarjeta crece y gana profundidad */
+.card:hover,
+.card:focus-within {
+  z-index: 2;
+  transform: scale(1.03);
+  border-color: var(--brand);
+  box-shadow: var(--shadow-lg);
+}
+
+/* El checkbox oculto guarda el estado «en mi ruta» */
+.card__toggle {
+  position: absolute;
+}
+
+/* ---- Imagen + capa de interacción estilo Pinterest ---- */
+.card__media {
+  position: relative;
+  overflow: hidden;
+  background: #e9e2d6;
+}
+
+.card__media img {
+  inline-size: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  transition: filter .5s var(--ease-smooth), transform .8s var(--ease-smooth);
+}
+
+/* Overlay: oculto de inicio, aparece con hover (ratón) o foco (teclado) */
+.card__overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: space-between;
+  justify-content: flex-end;
+  gap: .6rem;
+  padding: .85rem;
+  color: #fff;
+  background: linear-gradient(to bottom, rgb(0 0 0 / .30), rgb(0 0 0 / .05) 38%, rgb(0 0 0 / .78));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .45s var(--ease-smooth);
+}
+
+.card__desc {
+  flex: 1 1 100%;
+  font-size: .95rem;
+  line-height: 1.45;
+  text-shadow: 0 1px 6px rgb(0 0 0 / .55);
+  text-wrap: pretty;
+  transform: translateY(14px);
+  transition: transform .55s var(--ease-smooth);
+}
+
+.card__media:hover img,
+.card:focus-within .card__media img {
+  filter: brightness(.72);         /* ligero oscurecimiento */
+  transform: scale(1.06);
+}
+
+.card__media:hover .card__overlay,
+.card:focus-within .card__overlay {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.card__media:hover .card__desc,
+.card:focus-within .card__desc {
+  transform: translateY(0);
+}
+
+/* ---- Botones con icono (me gusta / web oficial) ---- */
+.icon-btn {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / .94);
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgb(0 0 0 / .25);
+  transition: transform .35s var(--ease-pop), background-color .2s, color .2s;
+}
+
+.icon-btn:hover,
+.icon-btn:focus-visible {
+  transform: scale(1.14);
+}
+
+.icon-btn:active {
+  transform: scale(.94);
+}
+
+.icon-btn:focus-visible {
+  outline-color: #fff;
+  outline-offset: 2px;
+}
+
+.btn-like:hover {
+  color: var(--brand);
+}
+
+/* Estado «me gusta» (preparado para la fase JS: corazón vacío → relleno) */
+.btn-like[aria-pressed="true"],
+.btn-like.is-active {
+  background: var(--brand);
+  color: #fff;
+}
+
+.btn-like[aria-pressed="true"] .icon,
+.btn-like.is-active .icon {
+  fill: currentColor;
+}
+
+/* Tarjeta con «me gusta»: el JS le añade .is-liked y sube a la primera posición */
+.card.is-liked {
+  --order: -1;
+}
+
+/* ---- Cuerpo de la tarjeta ---- */
+.card__body {
+  display: flex;
+  flex-direction: column;
+  gap: .2rem;
+  padding: 1rem 1.1rem .4rem;
+}
+
+.card__tag {
+  align-self: flex-start;
+  padding: .15rem .65rem;
+  border-radius: 999px;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.card__tag--patrimonio  { color: #8a3b17; background: #fbe6d8; }
+.card__tag--naturaleza  { color: #0f5a4f; background: #d6f0ea; }
+.card__tag--gastronomia { color: #6d2a72; background: #f1dff2; }
+
+.card__title {
+  margin-block-start: .35rem;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  line-height: 1.15;
+  letter-spacing: -.01em;
+}
+
+.card__subtitle {
+  font-size: .95rem;
+  color: var(--muted);
+}
+
+.card__footer {
+  padding: .6rem 1.1rem 1.1rem;
+}
+
+/* ---- Botón de acción: efecto permanente con :checked ---- */
+.btn-action {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding: .55rem 1.2rem;
+  border: 2px solid var(--brand);
+  border-radius: 999px;
+  color: var(--brand);
+  font-weight: 700;
+  font-size: .95rem;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color .3s var(--ease-smooth), color .3s var(--ease-smooth), transform .4s var(--ease-pop), box-shadow .3s;
+}
+
+.btn-action:hover {
+  background: rgb(194 65 45 / .08);
+  transform: translateY(-2px);
+}
+
+.btn-action:active {
+  transform: scale(.96);
+}
+
+.btn-action .when-on {
+  display: none;
+}
+
+/* Navegación por teclado: el checkbox oculto muestra su foco en el botón */
+.card__toggle:focus-visible ~ .card__footer .btn-action {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* Estado marcado → cambio estético drástico + alteración de visibilidad */
+.card__toggle:checked ~ .card__footer .btn-action {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  box-shadow: 0 6px 16px rgb(31 122 109 / .35);
+}
+
+.card__toggle:checked ~ .card__footer .when-off {
+  display: none;
+}
+
+.card__toggle:checked ~ .card__footer .when-on {
+  display: inline;
+}
+
+.card__toggle:checked ~ .card__media img {
+  filter: saturate(1.35) contrast(1.05);
+}
+
+.card__toggle:checked ~ .card__media::after {
+  content: "★ En tu ruta";
+  position: absolute;
+  inset-block-start: .85rem;
+  inset-inline-start: .85rem;
+  padding: .3rem .8rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: .8rem;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgb(0 0 0 / .3);
+}
+
+.card:has(.card__toggle:checked) {
+  background: linear-gradient(180deg, #ffffff, #e9f6f3);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent), var(--shadow-sm);
+  counter-increment: route;
+}
+
+.card:has(.card__toggle:checked):hover,
+.card:has(.card__toggle:checked):focus-within {
+  box-shadow: 0 0 0 3px var(--accent), var(--shadow-lg);
+}
+
+/* Hover y brillo mantenidos con el estado marcado */
+.card__toggle:checked ~ .card__media:hover img {
+  filter: brightness(.78) saturate(1.35);
+}
+
+
+/* ==========================================================================
+   6. Aside y footer (móvil)
+   ========================================================================== */
+.site-aside {
+  margin: 0 1rem 1.5rem;
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.aside__title {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-block: .9rem;
+}
+
+.legend__item {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .3rem .8rem .3rem .6rem;
+  border-radius: 999px;
+  background: var(--bg);
+  font-size: .9rem;
+  font-weight: 600;
+}
+
+.legend__item::before {
+  content: "";
+  inline-size: .7rem;
+  block-size: .7rem;
+  border-radius: 50%;
+  background: var(--dot);
+}
+
+.legend__item--patrimonio  { --dot: #b8572d; }
+.legend__item--naturaleza  { --dot: #1f7a6d; }
+.legend__item--gastronomia { --dot: #8a3f8f; }
+
+.route-count {
+  margin-block-end: .6rem;
+  font-weight: 600;
+}
+
+/* Contador CSS puro: suma las tarjetas marcadas con «Añadir a mi ruta» */
+.route-count__value::after {
+  content: counter(route);
+  display: inline-block;
+  min-inline-size: 1.7rem;
+  padding: .05rem .5rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  text-align: center;
+}
+
+.aside__note {
+  font-size: .9rem;
+  color: var(--muted);
+}
+
+.site-footer {
+  padding: 1.5rem 1rem 2rem;
+  border-block-start: 1px solid var(--line);
+  font-size: .9rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.site-footer p + p {
+  margin-block-start: .35rem;
+}
+
+.site-footer a {
+  color: var(--brand);
+  font-weight: 600;
+}
+
+
+/* ==========================================================================
+   7. TABLETA · 600px hasta 800px · rejilla de 2 columnas
+   ========================================================================== */
+@media (width >= 600px) and (width <= 800px) {
+  .site-header {
+    padding-inline: 1.5rem;
+  }
+
+  .site-main {
+    gap: 2rem;
+    padding: 1.75rem 1.5rem 2.5rem;
+  }
+
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .site-aside {
+    margin-inline: 1.5rem;
+  }
+}
+
+
+/* ==========================================================================
+   8. ESCRITORIO · más de 800px · CSS Grid de página + galería Flexbox fluida
+   ========================================================================== */
+@media (width > 800px) {
+  body {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);   /* aside de tamaño fijo */
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+      "header header"
+      "aside  main"
+      "footer footer";
+  }
+
+  .site-header {
+    grid-area: header;
+    flex-wrap: nowrap;
+    padding: .9rem 2rem;
+  }
+
+  .site-nav {
+    flex: 0 0 auto;
+    overflow: visible;
+  }
+
+  .site-aside {
+    grid-area: aside;
+    align-self: start;
+    position: sticky;
+    inset-block-start: calc(var(--header-h) + 1.25rem);
+    margin: 1.75rem 0 1.75rem 1.5rem;
+  }
+
+  .legend {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+
+  .site-main {
+    grid-area: main;
+    gap: 2rem;
+    padding: 1.75rem 2rem 2.5rem;
+  }
+
+  .hero__title {
+    font-size: 2.6rem;
+  }
+
+  .hero__text {
+    font-size: 1.1rem;
+    inline-size: min(100%, 46rem);
+  }
+
+  /* Galería Flexbox fluida: las tarjetas se reparten el ancho disponible */
+  .gallery {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+
+  .card {
+    flex: 1 1 14rem;
+    max-inline-size: 22.5rem;
+  }
+
+  .site-footer {
+    grid-area: footer;
+  }
+}
+
+
+/* ==========================================================================
+   9. Accesibilidad: respeta «reducir movimiento»
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+
+  .card:hover,
+  .card:focus-within,
+  .card__media:hover img,
+  .card:focus-within .card__media img {
+    transform: none;
+  }
+}
+
+
+/* ==========================================================================
+   10. IMPRESIÓN · sin aside ni botones, fondo blanco puro, texto legible
+   ========================================================================== */
+@media print {
+  @page {
+    margin: 1.6cm;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  body {
+    display: block;
+    color: #000;
+    background: #fff;
+    font: 12pt/1.5 Georgia, "Times New Roman", serif;
+  }
+
+  /* Se oculta lo interactivo y lo accesorio */
+  .site-aside,
+  .site-nav,
+  .icon-btn,
+  .card__footer,
+  .card__toggle,
+  .card__media::after {
+    display: none !important;
+  }
+
+  .site-header {
+    position: static;
+    padding: 0 0 .6cm;
+    background: none;
+    backdrop-filter: none;
+    border-block-end: 1px solid #000;
+  }
+
+  .brand,
+  .brand__accent,
+  .brand .icon {
+    color: #000;
+  }
+
+  .site-main {
+    padding: .6cm 0 0;
+    gap: .6cm;
+  }
+
+  .hero__text,
+  .card__subtitle {
+    color: #000;
+  }
+
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .8cm;
+  }
+
+  .card {
+    display: block;
+    background: #fff;
+    border: 1px solid #888;
+    border-radius: 0;
+    box-shadow: none;
+    transform: none;
+    break-inside: avoid;
+  }
+
+  .card:has(.card__toggle:checked),
+  .card:has(.card__toggle:checked):hover,
+  .card:has(.card__toggle:checked):focus-within,
+  .card:hover,
+  .card:focus-within {
+    background: #fff;
+    border-color: #888;
+    box-shadow: none;
+    transform: none;
+  }
+
+  .card__media img {
+    aspect-ratio: 16 / 10;
+    filter: none;
+    transform: none;
+  }
+
+  /* La descripción, oculta en pantalla, se imprime bajo la foto */
+  .card__overlay {
+    position: static;
+    display: block;
+    padding: .3cm .4cm 0;
+    color: #000;
+    background: none;
+    opacity: 1;
+  }
+
+  .card__desc {
+    font-size: 11pt;
+    text-shadow: none;
+    transform: none;
+  }
+
+  .card__tag {
+    padding: 0;
+    color: #000;
+    background: none;
+    border-radius: 0;
+  }
+
+  .card__title {
+    font-size: 15pt;
+    break-after: avoid;
+  }
+
+  .site-footer {
+    padding: .6cm 0 0;
+    border-block-start: 1px solid #000;
+    color: #000;
+    text-align: left;
+  }
+
+  .site-footer a {
+    color: #000;
+  }
+}
